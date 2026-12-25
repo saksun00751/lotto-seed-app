@@ -187,40 +187,14 @@ const stats = useMemo(() => {
     return { closeMs, isLive, isFinished, remaining, label, badgeCls };
   }, [selectedRound, now, t]);
 
+  const selectorSeqRef = useRef(0);
+
   const closeSheet = useCallback(() => {
+    selectorSeqRef.current += 1;
     setPopupOpen(false);
     setSheetView("detail");
     setPackageError(null);
   }, []);
-
-  const openPackageSelector = useCallback(async () => {
-    if (!selectedRound || !selectedInfo?.isLive) return;
-    if (selectedInfo.closeMs <= Date.now()) {
-      setPackageError(t.closedRefreshing);
-      fetchRounds();
-      return;
-    }
-    setSheetView("packages");
-    setPackageError(null);
-    if (packages.length > 0) return;
-
-    setPackagesLoading(true);
-    try {
-      const res = await fetch(`/api/lotto/groups/${groupId}/packages`);
-      const json = await res.json();
-      const all: LottoPackage[] = Array.isArray(json?.data) ? json.data : [];
-      const active = all.filter((p) => p.is_active !== false);
-      if (active.length === 0) {
-        setPackageError(t.noPackage);
-        return;
-      }
-      setPackages(active);
-    } catch {
-      setPackageError(t.noPackage);
-    } finally {
-      setPackagesLoading(false);
-    }
-  }, [fetchRounds, groupId, packages.length, selectedInfo, selectedRound, t]);
 
   const pickPackage = useCallback(async (packageId: number) => {
     if (!selectedRound) return;
@@ -238,15 +212,63 @@ const stats = useMemo(() => {
           ? json.message.trim()
           : t.noPackage;
         setPackageError(msg);
+        setSheetView("packages");
         return;
       }
       router.push(`/${locale}/bet/${selectedRound.draw_id}/${selectedRound.round_id}/${packageId}`);
     } catch {
       setPackageError(t.noPackage);
+      setSheetView("packages");
     } finally {
       setPackagePicking(false);
     }
   }, [groupId, locale, router, selectedRound, t]);
+
+  const openPackageSelector = useCallback(async () => {
+    if (!selectedRound || !selectedInfo?.isLive) return;
+    if (selectedInfo.closeMs <= Date.now()) {
+      setPackageError(t.closedRefreshing);
+      fetchRounds();
+      return;
+    }
+    setPackageError(null);
+    // มี package เดียว เลือกให้อัตโนมัติ ไม่ต้องเปิดหน้าเลือก
+    if (packages.length === 1) {
+      await pickPackage(packages[0].id);
+      return;
+    }
+    if (packages.length > 1) {
+      setSheetView("packages");
+      return;
+    }
+    const seq = selectorSeqRef.current;
+
+    setPackagesLoading(true);
+    try {
+      const res = await fetch(`/api/lotto/groups/${groupId}/packages`);
+      const json = await res.json();
+      const all: LottoPackage[] = Array.isArray(json?.data) ? json.data : [];
+      const active = all.filter((p) => p.is_active !== false);
+      // ผู้ใช้ปิด popup หรือเปลี่ยนรอบระหว่างโหลด
+      if (seq !== selectorSeqRef.current) return;
+      if (active.length === 0) {
+        setPackageError(t.noPackage);
+        setSheetView("packages");
+        return;
+      }
+      setPackages(active);
+      if (active.length === 1) {
+        await pickPackage(active[0].id);
+        return;
+      }
+      setSheetView("packages");
+    } catch {
+      setPackageError(t.noPackage);
+      setSheetView("packages");
+    } finally {
+      setPackagesLoading(false);
+    }
+  }, [fetchRounds, groupId, packages, pickPackage, selectedInfo, selectedRound, t]);
 
   return (
     <section className="bg-surface-card rounded-2xl border border-ui-border shadow-card overflow-hidden">
@@ -315,6 +337,7 @@ const stats = useMemo(() => {
                   data-round={r.round_no}
                   onClick={() => {
                     userPickedRef.current = true;
+                    selectorSeqRef.current += 1;
                     setSelectedRoundNo(r.round_no);
                     setSheetView("detail");
                     setPackageError(null);
@@ -440,10 +463,10 @@ const stats = useMemo(() => {
                 <button
                   type="button"
                   onClick={openPackageSelector}
-                  disabled={packagesLoading}
+                  disabled={packagesLoading || packagePicking}
                   className="inline-flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap w-full bg-ui-button-primary text-ui-text-inverse rounded-full px-4 text-[14px] font-bold border border-sky-200/50 hover:brightness-105 transition-all active:scale-95 disabled:opacity-70 shadow-md"
                 >
-                  {packagesLoading && (
+                  {(packagesLoading || packagePicking) && (
                     <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin inline-block" />
                   )}
                   <span className="leading-none">{t.yeekeePlayThisRound.replace(/\s*→\s*$/g, "").replace(/\s+/g, " ").trim()}</span>

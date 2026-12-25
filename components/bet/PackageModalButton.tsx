@@ -89,6 +89,11 @@ export default function PackageModalButton({
         setToastMsg({ text: toastFetchError, type: "error" });
         return;
       }
+      // มี package เดียว เลือกให้อัตโนมัติ
+      if (active.length === 1) {
+        await handlePick(active[0].id);
+        return;
+      }
       setPackages(active);
       setOpen(true);
     } catch {
