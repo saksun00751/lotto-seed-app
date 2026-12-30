@@ -3,6 +3,7 @@ import WithdrawPage from "@/components/withdraw/WithdrawPage";
 import { apiGet } from "@/lib/api/client";
 import { getApiToken, getLangCookie } from "@/lib/session/cookies";
 import { getBanks } from "@/lib/api/banks";
+import { getWithdrawRules } from "@/lib/api/withdraw-rules";
 import { getPageMetaTitle } from "@/lib/i18n/metaTitle";
 
 export async function generateMetadata({
@@ -49,6 +50,7 @@ interface MemberProfileResponse {
 
 export default async function WithdrawRoute() {
   const [token, lang] = await Promise.all([getApiToken(), getLangCookie()]);
+  const withdrawRulesPromise = getWithdrawRules(lang);
 
   let profile: LoadBalanceProfile | null = null;
   let canWithdraw = true;
@@ -83,6 +85,8 @@ export default async function WithdrawRoute() {
     bankLogo = bank?.image_url ?? null;
   }
 
+  const withdrawRules = await withdrawRulesPromise;
+
   return (
     <div className="min-h-screen bg-surface-subtle pb-20 sm:pb-8">
       <WithdrawPage
@@ -103,6 +107,7 @@ export default async function WithdrawRoute() {
         promoName={promoName}
         promoTurnover={promoTurnover}
         promoWithdrawLimit={promoWithdrawLimit}
+        withdrawRules={withdrawRules}
       />
     </div>
   );

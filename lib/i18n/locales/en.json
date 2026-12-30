@@ -466,6 +466,7 @@
     "confirmDesc": "Please review the details before confirming",
     "confirmOk": "Confirm",
     "confirmCancel": "Cancel",
+    "rulesTitle": "Withdrawal Rules",
     "noteTitle": "IMPORTANT NOTES",
     "noteTodaySum": "Today's withdrawal {sum} THB (remaining {remain} THB)",
     "noteMin": "Minimum {n} THB per transaction",

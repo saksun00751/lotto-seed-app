@@ -38,6 +38,7 @@ interface Props {
   promoName:           string | null;
   promoTurnover:       number;
   promoWithdrawLimit:  number;
+  withdrawRules:       string | null;
 }
 
 const COOLDOWN_MIN = 5;
@@ -158,12 +159,27 @@ function PromoCard({
   );
 }
 
+function WithdrawRules({ content, title }: { content: string; title: string }) {
+  const isHtml = /<[a-z][\s\S]*>/i.test(content);
+
+  return (
+    <div className="mt-4 rounded-2xl border border-ui-border bg-surface-card shadow-[0_10px_22px_rgba(15,23,42,0.08)] p-4">
+      <p className="text-[15px] font-bold text-ui-text mb-2">📋 {title}</p>
+      <div
+        className={`text-[14px] leading-relaxed text-ui-text break-words overflow-x-auto [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-ui-status-info [&_a]:underline [&_img]:max-w-full ${isHtml ? "" : "whitespace-pre-line"}`}
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+    </div>
+  );
+}
+
 export default function WithdrawPage({
   displayName, bankName, bankLogo, bankAccount, balance,
   withdrawMin, withdrawMax, withdrawMaxDay,
   withdrawSumToday, withdrawRemainToday, withdrawLimitAmount,
   canWithdraw, notice,
   promoActive, promoName, promoTurnover, promoWithdrawLimit,
+  withdrawRules,
 }: Props) {
   const { lang } = useLang();
   const tw = useTranslation("withdraw");
@@ -480,6 +496,8 @@ export default function WithdrawPage({
         withdrawMaxDay={withdrawMaxDay}
         withdrawSumToday={withdrawSumToday}
       />
+
+      {withdrawRules && <WithdrawRules content={withdrawRules} title={tw.rulesTitle} />}
     </div>
   );
 }

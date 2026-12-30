@@ -466,6 +466,7 @@
     "confirmDesc": "ກະລຸນາກວດສອບຂໍ້ມູນກ່ອນຢືນຢັນ",
     "confirmOk": "ຢືນຢັນ",
     "confirmCancel": "ຍົກເລີກ",
+    "rulesTitle": "ກະຕິກາການຖອນ",
     "noteTitle": "ໝາຍເຫດສຳຄັນ",
     "noteTodaySum": "ຍອດຖອນວັນນີ້ {sum} ບາດ (ຍັງເຫຼືອ {remain} ບາດ)",
     "noteMin": "ຖອນຂັ້ນຕ່ຳ {n} ບາດ ຕໍ່ຄັ້ງ",
